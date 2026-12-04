@@ -32,8 +32,11 @@ namespace Mono.Zeroconf.Providers.Bonjour
 {
     internal class ServiceErrorException : Exception
     {
+        internal ServiceError Error { get; }
+
         internal ServiceErrorException(ServiceError error) : base(error.ToString())
         {
+            Error = error;
         }
         
         internal ServiceErrorException(string error) : base(error)

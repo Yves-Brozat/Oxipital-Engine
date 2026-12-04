@@ -51,6 +51,7 @@ namespace Mono.Zeroconf.Providers.Bonjour
         NoSuchKey           = -65556,
         NATTraversal        = -65557,
         DoubleNAT           = -65558,
-        BadTime             = -65559
+        BadTime             = -65559,
+        ServiceNotRunning   = -65563
     }
 }

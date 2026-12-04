@@ -32,7 +32,7 @@ float3 ComputeAxialForce(in float3 pos, in float3 worldPosition, in float3 rotat
 			waveX = 1;
 		}
 
-        axialForceX = (axisMultiplier.x / pow(axialXDistance + 1, abs(axialFactor))) * waveX * normalize(axialHorizontalVector);
+        axialForceX = (axisMultiplier.x / pow(axialXDistance + 1, abs(axialFactor))) * waveX * VFXSafeNormalize(axialHorizontalVector);
     }
 		
 	// Compute Y Axis
@@ -53,7 +53,7 @@ float3 ComputeAxialForce(in float3 pos, in float3 worldPosition, in float3 rotat
 			waveY = 1;
 		}
 
-        axialForceY = (axisMultiplier.y / pow(axialYDistance + 1, abs(axialFactor))) * waveY * normalize(axialVerticalVector);
+        axialForceY = (axisMultiplier.y / pow(axialYDistance + 1, abs(axialFactor))) * waveY * VFXSafeNormalize(axialVerticalVector);
     }
 	// Compute Z Axis
     if (axisMultiplier.z != 0)
@@ -72,7 +72,7 @@ float3 ComputeAxialForce(in float3 pos, in float3 worldPosition, in float3 rotat
         {
 			waveZ = 1;
 		}
-        axialForceZ = (axisMultiplier.z / pow(axialZDistance + 1, abs(axialFactor))) * waveZ * normalize(axialDepthVector);
+        axialForceZ = (axisMultiplier.z / pow(axialZDistance + 1, abs(axialFactor))) * waveZ * VFXSafeNormalize(axialDepthVector);
     }		
 
     // Total force contribution from this center

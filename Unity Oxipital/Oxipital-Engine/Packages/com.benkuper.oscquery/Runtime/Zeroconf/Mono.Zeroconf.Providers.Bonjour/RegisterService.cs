@@ -87,11 +87,13 @@ namespace Mono.Zeroconf.Providers.Bonjour
         {
             try {
                 ProcessRegister();
+            } catch(ServiceErrorException exception) when (exception.Error == ServiceError.ServiceNotRunning) {
+                UnityEngine.Debug.LogWarning($"Bonjour is unavailable. {RegType} discovery could not start. Connect directly on port {port}.");
             } catch(ThreadAbortException) {
                 Thread.ResetAbort();
+            } finally {
+                thread = null;
             }
-            
-            thread = null;
         }
     
         public void ProcessRegister()
@@ -124,7 +126,10 @@ namespace Mono.Zeroconf.Providers.Bonjour
                 thread = null;
             }
             
-            sd_ref.Deallocate();
+            if (sd_ref != ServiceRef.Zero) {
+                sd_ref.Deallocate();
+                sd_ref = ServiceRef.Zero;
+            }
         }
         
         private void OnRegisterReply(ServiceRef sdRef, ServiceFlags flags, ServiceError errorCode,

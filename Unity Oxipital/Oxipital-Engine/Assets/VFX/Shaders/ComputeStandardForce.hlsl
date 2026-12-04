@@ -76,7 +76,7 @@ void StandardForce(inout VFXAttributes attributes, in StructuredBuffer<float> bu
         float3 centerPosition = GetDVector(i, 0);
         float3 toCenterVector = centerPosition - attributes.position;
         float distanceToCenter = length(toCenterVector);
-        float3 normalizedToCenterVector = toCenterVector / distanceToCenter;
+        float3 normalizedToCenterVector = VFXSafeNormalize(toCenterVector);
         float normalizedDistance = distanceToCenter / (radius * innerRadius);
 
         // compute force influence linked to radius limit
@@ -101,35 +101,36 @@ void StandardForce(inout VFXAttributes attributes, in StructuredBuffer<float> bu
         
         float3 axialForce = 0;
         float3 orthoAxialForce = 0;
-        float3 orthogonalVector = 0;
         float3 orthoradialForce = 0;
         float3 linearForce = linearForceIntensity * linearAxis;
-        float3 spiralForce = 0;
         
         if (length(axis) > 0)
         {
-            axialForce = axialIntensity * ComputeAxialForce(localPosition, attributes.position, rotation, centerPosition, axialFrequency, axialFactor, axisMultiplier);
-            axialForce *= 3; //to normalize strength feeling compared to other forces
+            if (axialIntensity > 0)
+                axialForce = 3.0f * axialIntensity * ComputeAxialForce(localPosition, attributes.position, rotation, centerPosition, axialFrequency, axialFactor, axisMultiplier);
             
        	    // Orthoradial force (inversely proportional to the distance)
-            if (clockWise != 0)
+            if (orthoIntensity > 0 && clockWise != 0)
             {
-                orthogonalVector = normalize(cross(normalizedToCenterVector, axis) * clockWise);
-                orthoradialForce = 2.0f * (abs(clockWise) * orthoIntensity * orthogonalVector) / (pow(abs(normalizedDistance), abs(orthoFactor)) / 2);
+                float3 orthogonalVector = VFXSafeNormalize(cross(normalizedToCenterVector, axis) * clockWise);
+                float falloff = max(pow(abs(normalizedDistance), abs(orthoFactor)), 1e-6f);
+                orthoradialForce = 4.0f * abs(clockWise) * orthoIntensity * orthogonalVector / falloff;
             }
             
             
             // Ortho Axial force (inversely proportional to the distance)
-            if (orthoAxialclockWise != 0)
+            if (orthoAxialIntensity > 0 && orthoAxialclockWise != 0)
             {
                 orthoAxialForce = orthoAxialIntensity * abs(orthoAxialclockWise) * ComputeOrthoAxialForce(attributes.position, rotation, centerPosition, orthoAxialFactor, radius * orthoAxialinnerRadius, orthoAxialclockWise);
                 orthoAxialForce *= 2.0f;
             }
             
             // Spiral Force
-            spiralForce = spiralForceIntensity * ComputeSpiralForce(localPosition, attributes.position, rotation, centerPosition, axis, spiralFrequency, spiralVerticalForce, spiralDirection);
-            spiralForce *= 2;
-            totalForce += spiralForce * forceInfluence;
+            if (spiralForceIntensity != 0)
+            {
+                float3 spiralForce = ComputeSpiralForce(localPosition, attributes.position, rotation, centerPosition, axis, spiralFrequency, spiralVerticalForce, spiralDirection);
+                totalForce += 2.0f * spiralForceIntensity * spiralForce * forceInfluence;
+            }
             
         }
 
